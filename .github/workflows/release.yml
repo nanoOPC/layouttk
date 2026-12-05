@@ -1,0 +1,155 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: python3 scripts/release.py tag "$GITHUB_REF_NAME"
+
+  ci:
+    needs: tag
+    uses: ./.github/workflows/ci.yml
+
+  cli-packages:
+    needs: tag
+    uses: ./.github/workflows/cli-packages.yml
+    with:
+      tag: ${{ github.ref_name }}
+
+  preflight-pypi:
+    needs: [ci, crates]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: py-*
+          path: dist
+          merge-multiple: true
+      - run: python3 scripts/release.py check-pypi dist
+      - name: Verify public versioned guides before uploading the Python distributions
+        run: python3 scripts/check_docs.py --online --wait 1500
+
+  pypi:
+    needs: preflight-pypi
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/layouttk/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: py-*
+          merge-multiple: true
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+        with:
+          # A disconnected upload may already be public. The audit below checks every digest.
+          skip-existing: true
+
+  crates:
+    needs: [ci, cli-packages]
+    runs-on: ubuntu-24.04
+    environment:
+      name: crates-io
+      url: https://crates.io/crates/layouttk
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RUSTUP_TOOLCHAIN: 1.100.1
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: rust-crate
+          path: dist
+      - name: Match the dry-run archive and check for an existing release
+        id: registry
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          cargo package --no-verify --locked
+          archive=(target/package/*.crate)
+          cmp "${archive[0]}" "dist/$(basename "${archive[0]}")"
+          python3 scripts/release.py crate "${archive[0]}" >> "$GITHUB_OUTPUT"
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        if: steps.registry.outputs.exists == 'false'
+        id: auth
+      - run: cargo publish --locked --no-verify
+        if: steps.registry.outputs.exists == 'false'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+
+  audit-pypi:
+    needs: pypi
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: py-*
+          path: dist
+          merge-multiple: true
+      - run: python3 scripts/release.py audit-pypi dist
+
+  audit-homepage:
+    needs: audit-pypi
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify published Python and CLI examples against the release tag
+        run: python3 scripts/check_docs.py --homepage --wait 900
+
+  github-release:
+    needs: [audit-homepage, cli-packages]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish GitHub release notes and assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json tagName; then
+            notes="docs/release-notes/$GITHUB_REF_NAME.md"
+            args=(--verify-tag --repo "$GITHUB_REPOSITORY")
+            if [[ -f "$notes" ]]; then
+              args+=(--notes-file "$notes")
+            else
+              args+=(--generate-notes)
+            fi
+            gh release create "$GITHUB_REF_NAME" "${args[@]}"
+          fi
+          bash scripts/attach_release_assets.sh "$GITHUB_REF_NAME" dist
