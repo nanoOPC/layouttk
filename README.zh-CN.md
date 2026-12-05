@@ -62,7 +62,7 @@ for filename in ("pad.gds", "pad.oas"):
 
 ### 命令行
 
-将独立 CLI 加入 `PATH`（[下载预编译可执行文件](https://github.com/zwh42/layouttk/releases/latest)），在同一目录运行：
+安装 CLI 并将其加入 `PATH` 后，在同一目录运行：
 
 ```sh
 layouttk inventory pad.oas
@@ -102,14 +102,14 @@ layouttk clip pad.oas roi.oas --top TOP --layer 7/0 --window 2100,3100,2600,3400
 | **Python + NumPy** | `python -m pip install "layouttk[numpy]"` |
 | **Python + PyTorch** | `python -m pip install "layouttk[torch]"` |
 | **Python + PNG 图像**（NumPy + Pillow） | `python -m pip install "layouttk[image]"` |
-| **独立 CLI**（macOS arm64 / Linux x86_64） | `brew tap nanoopc/layouttk https://github.com/nanoOPC/layouttk && brew install nanoopc/layouttk/layouttk` |
-| **独立 CLI 压缩包**（无需 Python / Rust） | [下载最新 Release](https://github.com/zwh42/layouttk/releases/latest)（Linux musl、macOS arm64、Windows x64） |
+| **Homebrew 编译 CLI**（macOS arm64 / Linux x86_64） | `brew tap nanoopc/layouttk https://github.com/nanoOPC/layouttk && brew install nanoopc/layouttk/layouttk` |
+| **独立 CLI 压缩包** | 预编译包发布后可从 [GitHub Releases](https://github.com/nanoOPC/layouttk/releases) 下载。 |
 | **Rust 库 / CLI**（Rust 1.95+） | `cargo add layouttk` / `cargo install layouttk --locked` |
 
 <details>
 <summary>离线 wheel、内网 Linux 3.2 基线与源码构建</summary>
 
-- **离线 Python wheel**：从 [GitHub Release](https://github.com/zwh42/layouttk/releases/latest) 下载 Linux x86_64、macOS arm64 或 Windows x64 的 wheel，运行 `python -m pip install --no-index --no-deps PATH_TO_WHEEL.whl` 即可离线安装。
+- **离线 Python wheel**：从 [PyPI 文件页](https://pypi.org/project/layouttk/#files) 下载 Linux x86_64、macOS arm64 或 Windows x64 的 wheel，运行 `python -m pip install --no-index --no-deps PATH_TO_WHEEL.whl` 即可离线安装。
 - **内网 Linux 基线**：`x86_64-unknown-linux-musl.tar.gz` 为静态链接可执行文件，不依赖系统 glibc/musl 或 AVX/AVX2，已在 Linux 3.2 内核验证。CLI 压缩包内置中英文手册（`layouttk guide --lang zh-CN`）、离线参数索引（`layouttk describe --json query bounds`）和 Agent Skill。
 - **从源码构建**（需要 Rust 1.95+、CPython 3.11+）：
   ```sh

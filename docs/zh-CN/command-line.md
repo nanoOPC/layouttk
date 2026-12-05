@@ -2,7 +2,7 @@
 
 用 `layouttk` 检查 GDSII 文件（`.gds`、`.gdsii`）和 OASIS 文件（`.oas`、`.oasis`），提取图层、转换格式或裁出窗口。可先用 `inventory` 确认顶层单元、图层号和物理网格间距。
 
-下载适合你电脑的命令行发行包并解压。可选择 Linux x86_64、macOS arm64 或 Windows x64，解压后无需安装 Python 或 Rust。公司内网也可以使用已导入的发行包。示例使用 layouttk 0.5.0。[下载发行包](https://github.com/zwh42/layouttk/releases/latest)
+按下文用 Cargo 或 Homebrew 安装命令行工具。公司内网也可以使用已导入的发行包。示例使用 layouttk 0.5.0。 [GitHub Releases](https://github.com/nanoOPC/layouttk/releases)
 
 ## 从已有版图提取一层
 
@@ -26,7 +26,7 @@
 
 可用 `cargo install layouttk --locked` 安装，或在源码目录通过 `cargo run --locked -- <子命令>` 调用。
 
-Apple Silicon macOS 和 Linux x86_64 上可通过项目 Homebrew tap 安装预编译 CLI。
+Apple Silicon macOS 和 Linux x86_64 上可通过项目 Homebrew tap 编译和安装 CLI。
 
 ```sh
 brew tap nanoopc/layouttk https://github.com/nanoOPC/layouttk
@@ -37,7 +37,7 @@ brew install nanoopc/layouttk/layouttk
 
 较旧的 x86_64 Linux 系统可选择 `x86_64-unknown-linux-musl.tar.gz`。包内单个可执行文件采用原始 x86-64 指令基线（含 SSE2），静态链接 musl，无需 AVX、AVX2 或系统安装 glibc、musl。解压后可直接运行 `layouttk`。
 
-Linux CLI 发布检查用 QEMU 启动 Debian Wheezy 的 Linux 3.2.0-4-amd64 内核，关闭较新的 CPU 指令特性，运行 GDSII 生成、筛层写出 OASIS、比较、裁片和清单。Python wheel 有独立的平台要求。[下载 Linux baseline](https://github.com/zwh42/layouttk/releases/latest) · [QEMU CPU 模型](https://www.qemu.org/docs/master/system/qemu-cpu-models.html)
+Linux CLI 发布检查用 QEMU 启动 Debian Wheezy 的 Linux 3.2.0-4-amd64 内核，关闭较新的 CPU 指令特性，运行 GDSII 生成、筛层写出 OASIS、比较、裁片和清单。Python wheel 有独立的平台要求。[QEMU CPU 模型](https://www.qemu.org/docs/master/system/qemu-cpu-models.html)
 
 ## 从 JSON 生成层级版图
 

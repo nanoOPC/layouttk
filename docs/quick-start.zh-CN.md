@@ -2,7 +2,7 @@
 
 ## 手上已有版图
 
-用命令行工具从 GDSII 或 OASIS 文件中提取一层，只需知道文件名、顶层单元名和图层号。下载并解压对应系统的发行包，然后按命令行指南操作。安装后的提取和检查可在内网完成。[下载发行包](https://github.com/zwh42/layouttk/releases/latest) · [按步骤提取一层](zh-CN/command-line.md)
+用命令行工具从 GDSII 或 OASIS 文件中提取一层，只需知道文件名、顶层单元名和图层号。用 Cargo 或 Homebrew 安装 CLI，然后按命令行指南操作。安装后的提取和检查可在内网完成。[按步骤提取一层](zh-CN/command-line.md)
 
 如果使用已配置好的 Coding Agent，可以直接说「从 `chip.oas` 的顶层 `TOP` 提取 `7/0`，另存为 `metal.gds`，并检查输出文件中的图层。」
 

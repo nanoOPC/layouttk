@@ -2,7 +2,7 @@
 
 ## Start with a layout you already have
 
-To extract a layer from a GDSII or OASIS file, you need the filename, the top cell name and the layer pair. Download and unpack the command-line version for your system, then follow the extraction steps. Once installed, the tool can process files on an internal network. [Release downloads](https://github.com/zwh42/layouttk/releases/latest) · [Extract a layer step by step](https://docs.rs/layouttk/0.5.0/layouttk/guides/command_line/)
+To extract a layer from a GDSII or OASIS file, you need the filename, the top cell name and the layer pair. Install the CLI with Cargo or Homebrew, then follow the extraction steps. Once installed, the tool can process files on an internal network. [Extract a layer step by step](https://docs.rs/layouttk/0.5.0/layouttk/guides/command_line/)
 
 If your team has set up a coding agent, you can ask it to “Extract layer `7/0` from top cell `TOP` in `chip.oas`. Save it as `metal.gds` and check the layer in the output file.”
 

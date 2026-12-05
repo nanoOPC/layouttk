@@ -2,7 +2,7 @@
 
 Use `layouttk` to inspect GDSII files (`.gds`, `.gdsii`) and OASIS files (`.oas`, `.oasis`), extract layer pairs, convert formats, or clip a layout window. Run `inventory` first to find the top cell, layers, and physical grid spacing.
 
-Download and unpack the command-line archive for Linux x86_64, macOS arm64, or Windows x64. It runs without installing Python or Rust. On an internal network, use the archive your team has imported. The examples use layouttk 0.5.0. [Release downloads](https://github.com/zwh42/layouttk/releases/latest)
+Install the CLI using Cargo or the Homebrew instructions below. On an internal network, you can use an archive your team has already imported. The examples use layouttk 0.5.0. [GitHub Releases](https://github.com/nanoOPC/layouttk/releases)
 
 ## Extract one layer from an existing layout
 
@@ -26,7 +26,7 @@ Try three complete tasks with the standalone CLI. Extract a layer for delivery, 
 
 With Rust installed, you can run `cargo install layouttk --locked`.
 
-On Apple Silicon macOS or Linux x86_64, Homebrew can install the prebuilt CLI from the project tap.
+On Apple Silicon macOS or Linux x86_64, Homebrew can build and install the CLI from the project tap.
 
 ```sh
 brew tap nanoopc/layouttk https://github.com/nanoOPC/layouttk
@@ -37,7 +37,7 @@ brew install nanoopc/layouttk/layouttk
 
 Choose the `x86_64-unknown-linux-musl.tar.gz` archive for older x86_64 Linux systems. It is a statically linked executable with the original x86-64 instruction baseline, including SSE2. It requires neither AVX/AVX2 nor a system glibc or musl installation. Unpack the archive and run its `layouttk` executable directly.
 
-The Linux CLI release check boots Debian Wheezy's Linux 3.2.0-4-amd64 kernel in QEMU with the newer instruction features disabled. It verifies GDSII creation, OASIS layer extraction, comparison, window clipping, and inventory. The CPython wheel has its own platform requirements. [Linux baseline download](https://github.com/zwh42/layouttk/releases/latest) · [QEMU CPU models](https://www.qemu.org/docs/master/system/qemu-cpu-models.html)
+The Linux CLI release check boots Debian Wheezy's Linux 3.2.0-4-amd64 kernel in QEMU with the newer instruction features disabled. It verifies GDSII creation, OASIS layer extraction, comparison, window clipping, and inventory. The CPython wheel has its own platform requirements. [QEMU CPU models](https://www.qemu.org/docs/master/system/qemu-cpu-models.html)
 
 ## Create a hierarchical layout
 

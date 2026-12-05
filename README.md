@@ -62,7 +62,7 @@ for filename in ("pad.gds", "pad.oas"):
 
 ### Command line
 
-With `layouttk` on your `PATH` ([download standalone binary](https://github.com/zwh42/layouttk/releases/latest)), run these commands in the same folder:
+With `layouttk` installed and on your `PATH`, run these commands in the same folder:
 
 ```sh
 layouttk inventory pad.oas
@@ -102,14 +102,14 @@ layouttk clip pad.oas roi.oas --top TOP --layer 7/0 --window 2100,3100,2600,3400
 | **Python + NumPy** | `python -m pip install "layouttk[numpy]"` |
 | **Python + PyTorch** | `python -m pip install "layouttk[torch]"` |
 | **Python + PNG images** (NumPy + Pillow) | `python -m pip install "layouttk[image]"` |
-| **Standalone CLI** (macOS arm64 / Linux x86_64) | `brew tap nanoopc/layouttk https://github.com/nanoOPC/layouttk && brew install nanoopc/layouttk/layouttk` |
-| **Standalone CLI archive** (no Python/Rust needed) | [Download latest release](https://github.com/zwh42/layouttk/releases/latest) (Linux musl, macOS arm64, Windows x64) |
+| **Homebrew CLI build** (macOS arm64 / Linux x86_64) | `brew tap nanoopc/layouttk https://github.com/nanoOPC/layouttk && brew install nanoopc/layouttk/layouttk` |
+| **Standalone CLI archive** | Prebuilt packages will appear on [GitHub Releases](https://github.com/nanoOPC/layouttk/releases) when available. |
 | **Rust library / CLI** (Rust 1.95+) | `cargo add layouttk` / `cargo install layouttk --locked` |
 
 <details>
 <summary>Offline wheels, air-gapped Linux 3.2 baseline &amp; building from source</summary>
 
-- **Offline Python wheels**: Download the wheel for Linux x86_64, macOS arm64, or Windows x64 from [GitHub Releases](https://github.com/zwh42/layouttk/releases/latest) and install with `python -m pip install --no-index --no-deps PATH_TO_WHEEL.whl`.
+- **Offline Python wheels**: Download the wheel for Linux x86_64, macOS arm64, or Windows x64 from [PyPI files](https://pypi.org/project/layouttk/#files) and install with `python -m pip install --no-index --no-deps PATH_TO_WHEEL.whl`.
 - **Air-gapped Linux baseline**: The `x86_64-unknown-linux-musl.tar.gz` archive is statically linked without AVX/AVX2 requirements and is verified on Linux 3.2. Every CLI archive bundles English/Chinese guides (`layouttk guide --lang en`), an offline command schema (`layouttk describe --json query bounds`), and the Agent Skill.
 - **Build from source** (Rust 1.95+, GIL-enabled CPython 3.11+):
   ```sh
