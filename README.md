@@ -205,7 +205,7 @@ pi --skill .agents/skills/layouttk/SKILL.md -p '/skill:layouttk Use layouttk to 
 opencode run 'Load the layouttk skill. Use examples/public_layouts/pattern_boxes.py to add one bounding rectangle per placed shape on layer 1/0 of EBeam_LukasChrostowski_MZI in tests/fixtures/public_layouts/openebl-mzi.oas. Create work if needed. Write layer 900/0 in work/mzi-boxes.oas, read back the rectangles, and verify the source layer.'
 ```
 
-[Offline agent examples](https://github.com/nanoOPC/layouttk/blob/main/.agents/skills/layouttk/references/workflows.en.md) · [Download offline example bundle](https://zwh42.github.io/assets/files/layouttk-agent-examples.zip) · [CLI automation & JSONL batch guide](https://docs.rs/layouttk/0.5.0/layouttk/guides/command_line/)
+[Offline agent examples](https://github.com/nanoOPC/layouttk/blob/main/.agents/skills/layouttk/references/workflows.en.md) · [Download offline example bundle](https://raw.githubusercontent.com/nanoOPC/layouttk/main/docs/downloads/layouttk-agent-examples.zip) · [CLI automation & JSONL batch guide](https://docs.rs/layouttk/0.5.0/layouttk/guides/command_line/)
 
 ### 5. Rust library
 

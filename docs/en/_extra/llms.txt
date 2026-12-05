@@ -40,5 +40,5 @@ Install via `python -m pip install layouttk` (Python 3.11+), `brew install nanoo
 - [layouttk Python package on PyPI](https://pypi.org/project/layouttk/): Install with `python -m pip install layouttk` on CPython 3.11 or later.
 - [GitHub releases](https://github.com/nanoOPC/layouttk/releases): Prebuilt CLI archives when available. [PyPI files](https://pypi.org/project/layouttk/#files): Python wheels.
 - [GitHub repository](https://github.com/nanoOPC/layouttk): Source, releases, and issues.
-- [Download offline agent examples](https://zwh42.github.io/assets/files/layouttk-agent-examples.zip): JSONL recipes, a hierarchical clip with a retained reference and a cut polygon, and a runnable Python mask template.
+- [Download offline agent examples](https://raw.githubusercontent.com/nanoOPC/layouttk/main/docs/downloads/layouttk-agent-examples.zip): JSONL recipes, a hierarchical clip with a retained reference and a cut polygon, and a runnable Python mask template.
 - [Repository agent skill](https://github.com/nanoOPC/layouttk/blob/main/.agents/skills/layouttk/SKILL.md): CLI and Python workflows for coding agents.

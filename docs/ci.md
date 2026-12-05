@@ -10,13 +10,13 @@
 
 ## 首次通过记录
 
-2026 年 11 月 28 日，提交 [`ecc0b59`](https://github.com/zwh42/layouttk/commit/ecc0b59b9d70be2f85e02bcc8dafb836917102e6) 在三台托管运行器上完成了 wheel 构建、安装及互操作测试。三项作业均通过，运行产物中的三个 wheel 与一个 sdist 也通过了汇总检查。[本次完整运行与产物](https://github.com/zwh42/layouttk/actions/runs/46154546262)
+2026 年 11 月 28 日，提交 `ecc0b59` 在三台托管运行器上完成了 wheel 构建、安装及互操作测试。三项作业均通过，运行产物中的三个 wheel 与一个 sdist 也通过了汇总检查。该次运行（46154546262）存档于旧仓库。 [当前 CI](https://github.com/nanoOPC/layouttk/actions/workflows/ci.yml)
 
 | 托管运行器 | 安装、GDSII/OASIS 互读、NumPy/PyTorch 测试 |
 | --- | --- |
-| Linux x86_64 | [通过，查看 Linux 日志](https://github.com/zwh42/layouttk/actions/runs/46154546262/job/141008190427) |
-| macOS arm64 | [通过，查看 macOS 日志](https://github.com/zwh42/layouttk/actions/runs/46154546262/job/141008190486) |
-| Windows x64 | [通过，查看 Windows 日志](https://github.com/zwh42/layouttk/actions/runs/46154546262/job/141008190484) |
+| Linux x86_64 | 通过（归档作业 141008190427） |
+| macOS arm64 | 通过（归档作业 141008190486） |
+| Windows x64 | 通过（归档作业 141008190484） |
 
 ## 测试如何判定通过
 

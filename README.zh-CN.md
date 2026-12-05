@@ -185,7 +185,7 @@ pi --skill .agents/skills/layouttk/SKILL.md -p '/skill:layouttk 用 layouttk 将
 opencode run '加载 layouttk skill。用 examples/public_layouts/pattern_boxes.py 为 tests/fixtures/public_layouts/openebl-mzi.oas 的 EBeam_LukasChrostowski_MZI 单元 1/0 层生成逐图形包围盒，写到 work/mzi-boxes.oas 的 900/0 层。按需创建 work 目录，读回矩形并核验源层。'
 ```
 
-[中文离线实例](.agents/skills/layouttk/references/workflows.zh-CN.md) · [下载离线实例包](https://zwh42.github.io/assets/files/layouttk-agent-examples.zip) · [双语公开版图与预期结果](docs/zh-CN/public-layouts.md)
+[中文离线实例](.agents/skills/layouttk/references/workflows.zh-CN.md) · [下载离线实例包](https://raw.githubusercontent.com/nanoOPC/layouttk/main/docs/downloads/layouttk-agent-examples.zip) · [双语公开版图与预期结果](docs/zh-CN/public-layouts.md)
 
 ---
 

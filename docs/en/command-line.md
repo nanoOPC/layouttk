@@ -20,7 +20,7 @@ Run `layouttk --help` for other commands or `layouttk extract --help` for option
 
 ## Practice with a sample layout
 
-Try three complete tasks with the standalone CLI. Extract a layer for delivery, clip a photonics window, or locate a difference between two candidate deliveries. Unpack the examples and open `layouttk/references/workflows.en.md`. Each exercise includes a sample request for a coding agent, commands to copy, and the results to check. [Download the offline examples](https://zwh42.github.io/assets/files/layouttk-agent-examples.zip)
+Try three complete tasks with the standalone CLI. Extract a layer for delivery, clip a photonics window, or locate a difference between two candidate deliveries. Unpack the examples and open `layouttk/references/workflows.en.md`. Each exercise includes a sample request for a coding agent, commands to copy, and the results to check. [Download the offline examples](https://raw.githubusercontent.com/nanoOPC/layouttk/main/docs/downloads/layouttk-agent-examples.zip)
 
 ## Other ways to install
 
