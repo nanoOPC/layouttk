@@ -1,7 +1,7 @@
 //! File-level inventory and verification on the integer database grid.
 
 use crate::geometry::{self, BooleanOp, Ring};
-use crate::{Cell, Element, Format, Layer, Layout, ReadOptions, Result};
+use crate::{Cell, Element, Format, Layer, LayerName, Layout, ReadOptions, Result};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
@@ -34,8 +34,103 @@ pub struct Inventory {
     /// Union of direct layers across the returned definitions.
     pub shape_layers: BTreeSet<Layer>,
     pub text_layers: BTreeSet<Layer>,
+    /// Observed layer/type pairs with matching embedded names.
+    pub layers: Vec<LayerInventory>,
+    /// File-wide name declarations, including ranges and unused names.
+    pub layer_names: Vec<LayerNameRule>,
     pub external_references: BTreeSet<String>,
     pub cells: Vec<CellInventory>,
+}
+
+#[derive(Serialize)]
+pub struct LayerInventory {
+    #[serde(flatten)]
+    pub layer: Layer,
+    pub has_shapes: bool,
+    pub has_text: bool,
+    pub shape_names: BTreeSet<String>,
+    pub text_names: BTreeSet<String>,
+}
+
+#[derive(Serialize)]
+pub struct LayerNameRule {
+    pub name: String,
+    pub text: bool,
+    /// Inclusive lower and upper bounds. None indicates an open end.
+    pub layers: (Option<u32>, Option<u32>),
+    pub datatypes: (Option<u32>, Option<u32>),
+}
+
+#[derive(Serialize)]
+pub struct InventorySummary<'a> {
+    pub format: &'static str,
+    pub name: &'a str,
+    pub dbu_nm: f64,
+    pub top_cells: &'a [String],
+    pub selected_top: Option<&'a str>,
+    pub layers: &'a [LayerInventory],
+    pub layer_names: &'a [LayerNameRule],
+}
+
+impl Inventory {
+    /// Return the file metadata without cell rows or occurrence counts.
+    pub fn summary(&self) -> InventorySummary<'_> {
+        InventorySummary {
+            format: self.format,
+            name: &self.name,
+            dbu_nm: self.dbu_nm,
+            top_cells: &self.top_cells,
+            selected_top: self.selected_top.as_deref(),
+            layers: &self.layers,
+            layer_names: &self.layer_names,
+        }
+    }
+}
+
+fn describe_layers(
+    shapes: &BTreeSet<Layer>,
+    texts: &BTreeSet<Layer>,
+    names: Vec<LayerName>,
+) -> (Vec<LayerInventory>, Vec<LayerNameRule>) {
+    let mut layers: Vec<_> = shapes
+        .union(texts)
+        .map(|&layer| LayerInventory {
+            layer,
+            has_shapes: shapes.contains(&layer),
+            has_text: texts.contains(&layer),
+            shape_names: BTreeSet::new(),
+            text_names: BTreeSet::new(),
+        })
+        .collect();
+    let rules = names
+        .into_iter()
+        .map(|name| {
+            let rule = LayerNameRule {
+                name: name.name,
+                text: name.text,
+                layers: name.layers.bounds(),
+                datatypes: name.datatypes.bounds(),
+            };
+            let first_number = rule.layers.0.unwrap_or(0);
+            let last_number = rule.layers.1.unwrap_or(u32::MAX);
+            let first = layers.partition_point(|row| row.layer.number < first_number);
+            let datatypes = rule.datatypes.0.unwrap_or(0)..=rule.datatypes.1.unwrap_or(u32::MAX);
+            for row in layers[first..]
+                .iter_mut()
+                .take_while(|row| row.layer.number <= last_number)
+                .filter(|row| datatypes.contains(&row.layer.datatype))
+            {
+                if rule.text && row.has_text {
+                    row.text_names.insert(rule.name.clone());
+                }
+                if !rule.text && row.has_shapes {
+                    row.shape_names.insert(rule.name.clone());
+                }
+            }
+            rule
+        })
+        .collect();
+    (layers, rules)
 }
 
 fn count(total: &mut u64, amount: u64) -> Result<()> {
@@ -113,24 +208,30 @@ pub fn inventory(
         .filter(|name| unresolved.contains(name.as_str()))
         .cloned()
         .collect();
+    let shape_layers = cells
+        .iter()
+        .flat_map(|row| row.shape_layers.iter().copied())
+        .collect();
+    let text_layers = cells
+        .iter()
+        .flat_map(|row| row.text_layers.iter().copied())
+        .collect();
+    let top_cells = graph.summary().top_cells;
+    let (layers, layer_names) = describe_layers(&shape_layers, &text_layers, graph.layer_names);
     Ok(Inventory {
         format: match format {
             Format::Gdsii => "gds",
             Format::Oasis => "oas",
         },
-        name: graph.name.clone(),
+        name: graph.name,
         dbu_nm: graph.dbu_meters * 1e9,
         dbu_meters: graph.dbu_meters,
-        top_cells: graph.summary().top_cells,
+        top_cells,
         selected_top: top.map(str::to_owned),
-        shape_layers: cells
-            .iter()
-            .flat_map(|row| row.shape_layers.iter().copied())
-            .collect(),
-        text_layers: cells
-            .iter()
-            .flat_map(|row| row.text_layers.iter().copied())
-            .collect(),
+        shape_layers,
+        text_layers,
+        layers,
+        layer_names,
         external_references,
         cells,
     })

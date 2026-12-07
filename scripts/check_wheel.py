@@ -47,6 +47,7 @@ def main():
         "torch": "torch",
         "gdstk": "gdstk",
         "klayout": "klayout.db",
+        "mcp": "mcp",
         "Pillow": "PIL.Image",
     }
     if args.require_gdspy:
@@ -93,6 +94,7 @@ def main():
             sys.exit(f"Required test skipped: {group}.{name}: {reason}")
     focus = (
         "test_interop",
+        "test_mcp",
         "test_properties_repetitions",
         "test_arrays",
         "test_raster",

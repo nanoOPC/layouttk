@@ -11,7 +11,7 @@ layouttk 的核心交付是可从终端和 Python 完成的 GDSII/OASIS 工作�
 | Python 数组集成 | `PolygonBatch.from_layout()` 读单元内局部存储的普通多边形，`add_to()` 将数组复制进 Rust。NumPy 和 CPU PyTorch 可共享兼容缓冲区，设备传输显式复制。 | 本轮加入 `from_region()`，可直接将放置材料或裁剪结果导出，带孔区域分解成独立填充多边形。几何类型、标签、属性和引用关系由 `Layout` 持有。 |
 | 图像与版图互换 | `PolygonBatch` 的输入是多边形顶点和索引。现有 SVG/HTML 输出是矢量绘图。 | 本轮加入 `raster.add_mask()`、`raster.to_mask()` 和 `raster.write_png()`。二维位图用像素大小和原点定位，窗口输出按像素中心采样。灰度与阈值处理交给调用方。 |
 | 无 GUI 的 CLI | `inspect` 写 JSON，`extract`、`convert` 原子写文件，`check --json` 给出转换诊断。 | 本轮加入 `create`，基础几何和层级可以仅用 CLI 构建。几何 XOR、窗口裁剪、复杂路径和属性编辑仍通过 Python 完成。`inspect` 和 `check` 当前各有结果形状，文件命令的错误多为 stderr 文本。 |
-| Agent 集成 | CLI 可直接从 shell 调用，Python 有类型提示和可执行示例。 | 本轮加入仓库 skill。MCP 工具发现、输入 schema、结构化错误和端到端协议测试还有待实现。PyPI wheel 和 Cargo CLI 目前分别安装。 |
+| Agent 集成 | CLI、仓库 skill 和本地 MCP 可读取 DBU（nm）、顶层单元、图层编号和内嵌名称。 | MCP 通过 `layout_metadata` 提供只读文件摘要。其他生成、核验和提取操作可调用 CLI。 |
 
 大文件筛层的性能主张以[仓库基准](en/benchmarks.md)的具体输入和输出为限。OASIS 的保留数据预算不等于进程 RSS 上限。将 `layouttk` 包装成 agent 工具时，返回摘要、诊断和输出文件路径即可，大块二进制版图与数组通过文件或 Python 缓冲区交接。
 
@@ -19,7 +19,7 @@ layouttk 的核心交付是可从终端和 Python 完成的 GDSII/OASIS 工作�
 
 1. **基础生成与数组往返，当前变更。** 为 CLI 增加版本化 JSON 输入，沿用 Rust 目标编码器和失败时保留原文件的行为。验证两种格式的分层几何和引用。为 Python 补上放置几何与顶点数组、版图窗口与像素掩膜两条工作流。分别以含孔区域的几何相等和同网格逐像素相等验收。提供仓库 skill 指向这些入口。
 2. **稳定用于自动化的调用契约。** 为 CLI 定义按命令可验证的成功与错误结果，保留已有 `inspect` 和 `check --json` 调用。优先补脚本常用的放置几何摘要、分层比较及裁剪交付。比较结果保留几何、定义和属性各自的判定，验证大结果只返回摘要和文件路径。在同一测试中覆盖异常输入、单位不兼容、资源限制和目标文件保留。
-3. **可选的本地 MCP 入口。** 首先暴露 `inspect`、`check`、`extract`、`convert`、`create`，直接复用已验证的操作。定义本地路径、覆盖语义和预算，返回机器可读的摘要与错误。用真实 MCP 客户端验证工具发现、生成、检查、抽取以及失败路径。MCP 依赖独立于基础 Python 安装。
+3. **可选的本地 MCP 入口。** `layout_metadata` 复用 `inventory --summary` 的扫描逻辑和输出字段，支持目录范围和解码预算。扩展 `check`、`extract`、`convert` 或 `create` 时，沿用已验证的操作，补充覆盖语义与协议测试。MCP 依赖独立于基础 Python 安装。
 4. **以实际工作量扩展能力。** 用真实版图评估按根或窗口访问、嵌套大数组，以及 CLI 大数据交换的需求。性能验证记录输入、保留对象、峰值内存与独立读回结果。按同样方式评估格式和几何特性的扩展。
 
 ## 从 JSON 生成版图

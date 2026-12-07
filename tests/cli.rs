@@ -469,6 +469,125 @@ fn file_inventory_verification_and_clip_reports() {
     assert_eq!(valid, std::fs::read(root.join("clip.gds")).unwrap());
 }
 
+#[test]
+fn inventory_summary_reports_named_and_unnamed_layer_pairs() {
+    use layouttk::{Interval, LayerName};
+
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let mut layout = Layout::new("MASK", 0.5e-9).unwrap();
+    layout.add_cell("TOP").unwrap();
+    layout.add_cell("LABELS").unwrap();
+    let layer = Layer {
+        number: 7,
+        datatype: 2,
+    };
+    layout
+        .add_element(
+            "TOP",
+            Element::Polygon {
+                layer,
+                points: layouttk::geometry::rectangle(Point { x: 0, y: 0 }, Point { x: 10, y: 10 })
+                    .unwrap(),
+            },
+        )
+        .unwrap();
+    for number in [7, 8] {
+        layout
+            .add_element(
+                "LABELS",
+                Element::Text {
+                    layer: Layer { number, ..layer },
+                    origin: Point::default(),
+                    text: "PORT".into(),
+                    text_reference: None,
+                    style: None,
+                },
+            )
+            .unwrap();
+    }
+    layouttk::write(&layout, root.join("chip.gds")).unwrap();
+    for (name, text, layers, datatypes) in [
+        ("METAL", false, Interval::Exactly(7), Interval::Exactly(2)),
+        ("DRAWING", false, Interval::Range(6, 7), Interval::AtMost(2)),
+        ("PORTS", true, Interval::All, Interval::AtLeast(2)),
+        ("UNUSED", false, Interval::Exactly(20), Interval::Exactly(0)),
+    ] {
+        layout.layer_names.push(LayerName {
+            name: name.into(),
+            text,
+            layers,
+            datatypes,
+            properties: vec![],
+        });
+    }
+    layouttk::write(&layout, root.join("chip.oas")).unwrap();
+
+    let args = ["inventory", "chip.oas", "--summary", "--format", "json"];
+    let output = parsed(success(root, &args));
+    assert_eq!(output["schema_version"], 1);
+    assert_eq!(output["status"], "ok");
+    let report = &output["report"];
+    assert_eq!(report["dbu_nm"], 0.5);
+    assert_eq!(report["top_cells"], json!(["LABELS", "TOP"]));
+    assert!(report.get("cells").is_none());
+    assert_eq!(
+        report["layers"],
+        json!([
+            {"number": 7, "datatype": 2, "has_shapes": true, "has_text": true,
+             "shape_names": ["DRAWING", "METAL"], "text_names": ["PORTS"]},
+            {"number": 8, "datatype": 2, "has_shapes": false, "has_text": true,
+             "shape_names": [], "text_names": ["PORTS"]}
+        ])
+    );
+    assert!(
+        report["layer_names"]
+            .as_array()
+            .unwrap()
+            .contains(&json!({"name":"UNUSED", "text":false, "layers":[20,20], "datatypes":[0,0]}))
+    );
+    let full = parsed(success(root, &["inventory", "chip.oas"]));
+    assert_eq!(full["report"]["layers"], report["layers"]);
+    assert_eq!(full["report"]["cells"].as_array().unwrap().len(), 2);
+
+    let batch = parsed(json_stdin(
+        root,
+        &["batch"],
+        &json!({"id": "metadata", "args": args}),
+    ));
+    assert_eq!(batch["id"], "metadata");
+    assert_eq!(batch["line"], 1);
+    assert_eq!(batch["report"], *report);
+
+    let filtered = parsed(success(
+        root,
+        &[
+            "inventory",
+            "chip.oas",
+            "--summary",
+            "--top",
+            "LABELS",
+            "--layer",
+            "7/2",
+        ],
+    ));
+    assert_eq!(filtered["report"]["selected_top"], "LABELS");
+    assert_eq!(
+        filtered["report"]["layers"],
+        json!([
+            {"number": 7, "datatype": 2, "has_shapes": false, "has_text": true,
+             "shape_names": [], "text_names": ["PORTS"]}
+        ])
+    );
+    assert_eq!(filtered["report"]["layer_names"], report["layer_names"]);
+
+    let gds = parsed(success(root, &["inventory", "chip.gds", "--summary"]));
+    assert_eq!(gds["report"]["dbu_nm"], 0.5);
+    assert_eq!(gds["report"]["layer_names"], json!([]));
+    assert_eq!(gds["report"]["layers"][0]["shape_names"], json!([]));
+    assert_eq!(gds["report"]["layers"][0]["text_names"], json!([]));
+}
+
 fn json_stdin(dir: &Path, args: &[&str], request: &Value) -> Output {
     let mut process = Command::new(env!("CARGO_BIN_EXE_layouttk"))
         .current_dir(dir)

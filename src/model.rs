@@ -168,6 +168,18 @@ pub enum Interval {
     Range(u32, u32),
 }
 
+impl Interval {
+    pub(crate) fn bounds(self) -> (Option<u32>, Option<u32>) {
+        match self {
+            Self::All => (None, None),
+            Self::AtMost(high) => (None, Some(high)),
+            Self::AtLeast(low) => (Some(low), None),
+            Self::Exactly(value) => (Some(value), Some(value)),
+            Self::Range(low, high) => (Some(low), Some(high)),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LayerName {

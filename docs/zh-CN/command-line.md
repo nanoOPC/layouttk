@@ -2,7 +2,7 @@
 
 用 `layouttk` 检查 GDSII 文件（`.gds`、`.gdsii`）和 OASIS 文件（`.oas`、`.oasis`），提取图层、转换格式或裁出窗口。可先用 `inventory` 确认顶层单元、图层号和物理网格间距。
 
-按下文用 Cargo 或 Homebrew 安装命令行工具。公司内网也可以使用已导入的发行包。示例使用 layouttk 0.5.0。 [GitHub Releases](https://github.com/nanoOPC/layouttk/releases)
+按下文用 Cargo 或 Homebrew 安装命令行工具。公司内网也可以使用已导入的发行包。示例使用 layouttk 0.5.1。 [GitHub Releases](https://github.com/nanoOPC/layouttk/releases)
 
 ## 从已有版图提取一层
 
@@ -111,15 +111,37 @@ layouttk verify pad.oas converted.gds
 ## 列出文件清单与核验交付
 
 ```sh
+layouttk inventory mask.oas --summary --format json
+```
+
+`report.dbu_nm` 是每个 DBU 的纳米数，`report.top_cells` 列出所有顶层单元名。`report.layers` 按 `number` 和 `datatype` 排序，每行对应文件中实际出现的一组二元编号。文字记录的 `datatype` 字段存放 texttype。同一组编号可以同时有图形和文字。
+
+```json
+{"number":67,"datatype":20,"has_shapes":true,"has_text":true,"shape_names":["WG"],"text_names":["PORT"]}
+```
+
+名称数组收录匹配的 OASIS 内嵌名称，去重后排序。GDSII 文件和没有内嵌名称的图层返回空名称数组。扫描只读取版图文件本身的名称。`report.layer_names` 另列出文件级的全部名称声明，包括尚未使用的名称和范围。`layers` 和 `datatypes` 格式为含端点的 `[下限, 上限]`，`null` 表示该端无界。`text` 标记文字层名称声明。
+
+```sh
 layouttk inventory mask.oas --top TOP --layer 67/20
 layouttk verify mask.gds mask.oas --left-top TOP --right-top TOP --layer 67/20
 ```
 
-`inventory` 在解码时统计形状和文字，只保留引用关系等必要数据。省略 `--top` 时列出全部定义和未解析名称。指定根时，列出它及其依赖。形状层与文字层分别报告，重复计数是每个单元定义的局部数量。
+`inventory` 在解码时统计形状和文字，只保留引用关系等必要数据。`--top` 将实际出现的图层限定在该单元及其依赖中，`--layer` 按编号筛选。`top_cells` 和 `layer_names` 始终覆盖整个文件。完整报告还包含所选范围内的单元定义、未解析的引用和每个单元的局部重复计数。
 
 `verify` 在兼容的物理网格上比较两个根及其依赖。存储记录按单元名和类型匹配，并比较同类记录的顺序。放置后的材料另外做逐层 XOR。命名或记录表示改变时，存储结果可能不同，放置材料仍可相等。跨网格比较前需显式重采样。用 `--tolerance-dbu` 控制路径和圆的轮廓离散化，用 `--limit` 限制放置展开。
 
 两个命令都输出包含 `schema_version`、`status` 和 `report` 的 JSON。核验相同时状态为 `equal`。发现差异为 `different`，执行出错为 `error`，后两种返回非零退出码。命令参数错误由 CLI 解析器报告。
+
+### 通过 MCP 读取同一份元数据
+
+用 `python -m pip install "layouttk[mcp]"` 安装可选依赖，或在源码目录运行 `python -m pip install ".[mcp]"`。在 MCP 客户端注册本地 stdio 服务。在 Codex 中运行以下命令。
+
+```sh
+codex mcp add layouttk -- /path/to/venv/bin/layouttk-mcp --root /path/to/layouts
+```
+
+用 `{"path":"mask.oas"}` 调用 `layout_metadata`。返回的 `structuredContent` 与 `inventory --summary --format json` 字段一致。允许传入相对 `--root` 的路径或该目录内的绝对路径。服务解析符号链接后检查读取范围，只读取普通文件。输入文件大小上限和 OASIS 保留数据预算各默认为 512 MiB，可用 `--max-file-bytes` 和 `--oas-budget-bytes` 调整。失败时 MCP 返回 `isError`，`content` 包含失败原因。
 
 ## 从大文件裁出窗口
 

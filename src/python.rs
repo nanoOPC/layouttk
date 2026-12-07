@@ -900,9 +900,30 @@ fn element_dict<'py>(py: Python<'py>, element: &Element) -> PyResult<Bound<'py, 
     Ok(d)
 }
 
+#[pyfunction]
+fn _inventory_summary_json(
+    py: Python<'_>,
+    path: PathBuf,
+    oas_budget_bytes: usize,
+) -> PyResult<String> {
+    py.detach(|| {
+        let inventory = crate::file_workflows::inventory(
+            crate::ReadOptions {
+                oas_budget_bytes,
+                ..Default::default()
+            },
+            path,
+            None,
+        )?;
+        serde_json::to_string(&inventory.summary())
+            .map_err(|error| LayoutError::new_err(error.to_string()))
+    })
+}
+
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyLayout>()?;
+    m.add_function(wrap_pyfunction!(_inventory_summary_json, m)?)?;
     crate::python_geometry::register(m)?;
     crate::python_arrays::register(m)?;
     crate::python_paths::register(m)?;

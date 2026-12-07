@@ -81,7 +81,8 @@ layouttk clip pad.oas roi.oas --top TOP --layer 7/0 --window 2100,3100,2600,3400
 
 | 想完成的任务 | CLI 入口 | Python 入口 |
 | --- | --- | --- |
-| 扫描文件中的单元、图层、单位与阵列 | `layouttk inventory file.oas` | `Layout.read(path)` / `cell.layers()` |
+| 读取 DBU（nm）、顶层单元、图层编号和名称 | `layouttk inventory file.oas --summary` | MCP `layout_metadata` |
+| 扫描各单元的图层与阵列计数 | `layouttk inventory file.oas` | `Layout.read(path)` / `cell.layers()` |
 | 按层提取并保留单元层级 | `layouttk extract in.oas out.gds --top TOP --layer 7/0` | `Layout.read(path, top="TOP", layers=Layer(7, 0) + Layer(8, 0))` |
 | 预检跨格式转换损失 | `layouttk check in.oas --to gds --json` | `layout.diagnostics("gds")` |
 | 核对两份版图（存储记录 + 放置 XOR） | `layouttk verify a.gds b.oas` | `analysis.compare_layouts(a, b)` |
@@ -102,6 +103,7 @@ layouttk clip pad.oas roi.oas --top TOP --layer 7/0 --window 2100,3100,2600,3400
 | **Python + NumPy** | `python -m pip install "layouttk[numpy]"` |
 | **Python + PyTorch** | `python -m pip install "layouttk[torch]"` |
 | **Python + PNG 图像**（NumPy + Pillow） | `python -m pip install "layouttk[image]"` |
+| **本地 MCP 服务** | `python -m pip install "layouttk[mcp]"` · [配置与返回字段](docs/zh-CN/command-line.md#通过-mcp-读取同一份元数据) |
 | **Homebrew 编译 CLI**（macOS arm64 / Linux x86_64） | `brew tap nanoopc/layouttk https://github.com/nanoOPC/layouttk && brew install nanoopc/layouttk/layouttk` |
 | **独立 CLI 压缩包** | 预编译包发布后可从 [GitHub Releases](https://github.com/nanoOPC/layouttk/releases) 下载。 |
 | **Rust 库 / CLI**（Rust 1.95+） | `cargo add layouttk` / `cargo install layouttk --locked` |

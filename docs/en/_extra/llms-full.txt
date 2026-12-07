@@ -43,6 +43,7 @@ python -m pip install layouttk
 python -m pip install "layouttk[numpy]"   # NumPy PolygonBatch
 python -m pip install "layouttk[torch]"   # PyTorch + DLPack
 python -m pip install "layouttk[image]"   # NumPy + Pillow PNG masks
+python -m pip install "layouttk[mcp]"     # Read-only local MCP server
 
 # Standalone CLI (no Python or Rust required)
 brew tap nanoopc/layouttk https://github.com/nanoOPC/layouttk
@@ -56,8 +57,8 @@ cargo add layouttk
 ## 4. High-Frequency CLI Recipes
 
 ```sh
-# 1. Inspect top cells, layers, units, and arrays without loading shapes
-layouttk inventory chip.oas --format json
+# 1. Inspect nm per DBU, top cells, layer/type pairs and embedded names
+layouttk inventory chip.oas --summary --format json
 
 # 2. Extract specific layers during decoding while keeping cell hierarchy
 layouttk extract chip.oas metal.oas --top TOP --layer 67/20 --layer 68/20

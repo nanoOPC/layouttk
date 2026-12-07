@@ -2,7 +2,7 @@
 
 Use `layouttk` to inspect GDSII files (`.gds`, `.gdsii`) and OASIS files (`.oas`, `.oasis`), extract layer pairs, convert formats, or clip a layout window. Run `inventory` first to find the top cell, layers, and physical grid spacing.
 
-Install the CLI using Cargo or the Homebrew instructions below. On an internal network, you can use an archive your team has already imported. The examples use layouttk 0.5.0. [GitHub Releases](https://github.com/nanoOPC/layouttk/releases)
+Install the CLI using Cargo or the Homebrew instructions below. On an internal network, you can use an archive your team has already imported. The examples use layouttk 0.5.1. [GitHub Releases](https://github.com/nanoOPC/layouttk/releases)
 
 ## Extract one layer from an existing layout
 
@@ -94,11 +94,11 @@ layouttk convert metal.gds metal.oas
 - `check --json` reports `can_write` and field-level diagnostics. A failed check exits nonzero. Parse JSON from stdout and read stderr for the process error.
 - `create`, `extract`, and `convert` use the target encoder before replacing the destination. To encode a flush path with an odd total width in OASIS, use `--regrid-factor 2` to keep the physical size while doubling integer coordinates.
 
-Use `--oas-budget-bytes` to set the OASIS retained-data budget for input. See the [KLayout read-back example](https://docs.rs/layouttk/0.5.0/layouttk/guides/interoperability/) for an independent geometry check. Query windows, compare geometry by XOR, and make pixel masks with the [Python workflows](https://docs.rs/layouttk/0.5.0/layouttk/guides/python_workflows/) and [binary image tutorial](https://docs.rs/layouttk/0.5.0/layouttk/guides/raster_images/).
+Use `--oas-budget-bytes` to set the OASIS retained-data budget for input. See the [KLayout read-back example](https://docs.rs/layouttk/0.5.1/layouttk/guides/interoperability/) for an independent geometry check. Query windows, compare geometry by XOR, and make pixel masks with the [Python workflows](https://docs.rs/layouttk/0.5.1/layouttk/guides/python_workflows/) and [binary image tutorial](https://docs.rs/layouttk/0.5.1/layouttk/guides/raster_images/).
 
 ### Convert OASIS to GDSII
 
-Try this with `mask.oas` from the [quick start](https://docs.rs/layouttk/0.5.0/layouttk/guides/getting_started/) or substitute your OASIS file. The preflight uses the GDSII encoder. Proceed when `can_write` is true.
+Try this with `mask.oas` from the [quick start](https://docs.rs/layouttk/0.5.1/layouttk/guides/getting_started/) or substitute your OASIS file. The preflight uses the GDSII encoder. Proceed when `can_write` is true.
 
 ```sh
 layouttk check mask.oas --to gds --json
@@ -111,15 +111,37 @@ For the quick-start layout, expect `geometry_equal` and `stored_equal` to be tru
 ## Inventory and verify a handoff
 
 ```sh
+layouttk inventory mask.oas --summary --format json
+```
+
+Read `report.dbu_nm` for nanometres per DBU and `report.top_cells` for all root cell names. Each row in `report.layers` gives one observed `number` and `datatype` pair, sorted by those fields. For text, `datatype` holds the texttype. A pair used by geometry and text can produce the following row.
+
+```json
+{"number":67,"datatype":20,"has_shapes":true,"has_text":true,"shape_names":["WG"],"text_names":["PORT"]}
+```
+
+Name arrays contain the matching embedded OASIS names in sorted order, with duplicates removed. GDSII and unnamed pairs have empty name arrays. The scan reads names from the layout file itself. The file-wide `report.layer_names` table includes unused and ranged declarations. Its `layers` and `datatypes` ranges are inclusive `[low, high]` pairs with `null` for an unbounded end. `text` identifies text-name declarations.
+
+```sh
 layouttk inventory mask.oas --top TOP --layer 67/20
 layouttk verify mask.gds mask.oas --left-top TOP --right-top TOP --layer 67/20
 ```
 
-`inventory` retains the reference graph and counts shapes and text while decoding. Omitting `--top` reports all definitions and unresolved names. Selecting a root reports its dependency closure. Layer summaries distinguish geometry from text, and occurrence counts account for repetitions local to each definition. They do not count globally expanded descendants.
+`inventory` retains the reference graph and counts shapes and text while decoding. `--top` scopes the observed layers to a cell and its dependencies, and `--layer` selects pairs. `top_cells` and `layer_names` cover the entire file. The full report also includes cell definitions in the selected scope, unresolved references, and per-cell occurrence counts for local repetitions.
 
 `verify` compares the selected dependency trees on compatible physical grids. It compares stored records by cell name and category in their stored order, and separately reports placed mask XOR by layer. Different cell names or record representations can yield different stored results with equal placed material. Grid incompatibility requires explicit resampling before verification. Paths and circles are outlined at `--tolerance-dbu`, and `--limit` bounds each expansion when the placed geometry must be evaluated.
 
 Both commands report `schema_version`, `status`, and `report` in JSON. Verification exits successfully on `equal` and exits nonzero on `different` or an operational `error`. Argument validation errors are reported by the CLI parser.
+
+### Read the same metadata over MCP
+
+Install the optional extra with `python -m pip install "layouttk[mcp]"` or run `python -m pip install ".[mcp]"` from a source checkout. Register the local stdio server with your MCP client. For Codex, use the following command.
+
+```sh
+codex mcp add layouttk -- /path/to/venv/bin/layouttk-mcp --root /path/to/layouts
+```
+
+Call `layout_metadata` with `{"path":"mask.oas"}`. Its `structuredContent` has the same fields as `inventory --summary --format json`. Paths may be relative to `--root` or absolute within it. The server reads regular files and resolves symlinks before checking the root. The input file limit and OASIS retained-data budget each default to 512 MiB, configurable with `--max-file-bytes` and `--oas-budget-bytes`. Failed calls set MCP's `isError` flag and include the reason in `content`.
 
 ## Clip windows from a large file
 
@@ -136,7 +158,7 @@ Output is one atomically replaced file with window cells `WIN_1`, `WIN_2`, and s
 
 Use `--output-vertex-limit` to limit the total stored vertices across output cells. Paths and circles clipped at boundaries are outlined at `--tolerance-dbu`, and labels and source properties are omitted. Use the in-memory `analysis.clip_windows` for already loaded layouts and `extract` when you need full labels and properties.
 
-Try retaining a reference with `mask.oas` from [Getting started](https://docs.rs/layouttk/0.5.0/layouttk/guides/getting_started/). This window strictly contains the placed `PAD` on layer `7/0`.
+Try retaining a reference with `mask.oas` from [Getting started](https://docs.rs/layouttk/0.5.1/layouttk/guides/getting_started/). This window strictly contains the placed `PAD` on layer `7/0`.
 
 ```sh
 layouttk clip mask.oas roi-hier.oas --top TOP --layer 7/0 --window=1900,2900,3100,3600 --keep-hierarchy --format json

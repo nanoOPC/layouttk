@@ -35,7 +35,7 @@ mod view;
 #[command(
     version,
     about = "Create, inspect, edit, compare and convert GDSII and OASIS layouts",
-    after_help = "Examples:\n  layouttk inventory chip.oas\n  layouttk extract chip.oas metal.gds --top TOP --layer 7/0\n  layouttk clip chip.oas roi.oas --top TOP --layer 7/0 --window=0,0,100,40\n\nRead top_cells and shape_layers from inventory before choosing a cell and layer.\n7/0 means layer 7, datatype 0. DBU is one grid step. Multiply coordinates by dbu_nm to get nanometres.\n\nUse layouttk <command> --help for examples and options.\nUse layouttk guide --lang zh-CN for the built-in Chinese guide, or guide --lang en for English.\nUse layouttk describe --json for the complete command index, or describe --json query bounds for one command.\nFor scripts, use --format json for a single result or batch for a JSONL request stream."
+    after_help = "Examples:\n  layouttk inventory chip.oas --summary\n  layouttk extract chip.oas metal.gds --top TOP --layer 7/0\n  layouttk clip chip.oas roi.oas --top TOP --layer 7/0 --window=0,0,100,40\n\nRead top_cells and layers from inventory before choosing a cell and layer.\n7/0 means layer 7, datatype 0. DBU is one grid step. Multiply coordinates by dbu_nm to get nanometres.\n\nUse layouttk <command> --help for examples and options.\nUse layouttk guide --lang zh-CN for the built-in Chinese guide, or guide --lang en for English.\nUse layouttk describe --json for the complete command index, or describe --json query bounds for one command.\nFor scripts, use --format json for a single result or batch for a JSONL request stream."
 )]
 struct Cli {
     /// Budget in bytes for retained OASIS data, independent of compressed file size.
@@ -64,7 +64,7 @@ enum Command {
     },
     /// Print library metadata, top cells, layers and stored element counts as JSON.
     #[command(
-        after_help = "Example: layouttk inspect chip.oas\nStdout is JSON with top_cells, layers, cell_count, element_counts and dbu_meters (metres per grid step). Counts are stored records, so one compact array counts once. Use inventory for per-cell and repetition counts."
+        after_help = "Example: layouttk inspect chip.oas\nStdout is JSON with top_cells, layers, cell_count, element_counts and dbu_meters (metres per grid step). Counts are stored records, so one compact array counts once. Use inventory --summary for DBU in nanometres and embedded layer names, or inventory for per-cell and repetition counts."
     )]
     Inspect {
         /// GDSII or OASIS file to inspect.
@@ -72,11 +72,14 @@ enum Command {
     },
     /// Scan a file for cell definitions, dependencies, layer pairs and repetition counts.
     #[command(
-        after_help = "Examples: layouttk inventory chip.oas\n          layouttk inventory chip.oas --top TOP --layer 7/0\nRead report.top_cells, report.shape_layers, report.text_layers and report.dbu_nm first. Shape layers have number and datatype. Text layers use texttype in the datatype field. Per-cell counts describe stored records and local repetitions. They do not expand every placement from the top cell."
+        after_help = "Examples:\n  layouttk inventory chip.oas --summary\n  layouttk inventory chip.oas --top TOP --layer 7/0\nRead report.dbu_nm, report.top_cells and report.layers. Each layer row has number, datatype, shape_names and text_names. For text, datatype holds the texttype. The file-wide layer_names table includes unused and ranged OASIS declarations. Per-cell counts describe stored records and local repetitions."
     )]
     Inventory {
         /// GDSII or OASIS file to scan.
         input: PathBuf,
+        /// Return DBU, top cells and layer metadata without per-cell counts.
+        #[arg(long)]
+        summary: bool,
         /// Include only this cell and its dependencies. Omit to scan every cell.
         #[arg(long)]
         top: Option<String>,
@@ -576,11 +579,20 @@ fn run(cli: Cli, stdin: &mut dyn BufRead, out: &mut Output<'_>) -> CliResult<()>
             let layout = options.read(input)?;
             out.data(layout.summary())?;
         }
-        Command::Inventory { input, top, layers } => {
+        Command::Inventory {
+            input,
+            top,
+            layers,
+            summary,
+        } => {
             let layers = layers.into_iter().collect();
             let inventory =
                 file_workflows::inventory(selection(&layers, options), input, top.as_deref())?;
-            out.report("ok", inventory)?;
+            if summary {
+                out.report("ok", inventory.summary())?;
+            } else {
+                out.report("ok", inventory)?;
+            }
         }
         Command::Verify {
             left,

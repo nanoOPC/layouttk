@@ -146,15 +146,6 @@ fn interval((low, high): Bounds) -> PyResult<Interval> {
         _ => return Err(LayoutError::new_err("lower bound exceeds upper bound")),
     })
 }
-fn bounds(i: Interval) -> Bounds {
-    match i {
-        Interval::All => (None, None),
-        Interval::AtLeast(n) => (Some(n), None),
-        Interval::AtMost(n) => (None, Some(n)),
-        Interval::Exactly(n) => (Some(n), Some(n)),
-        Interval::Range(a, b) => (Some(a), Some(b)),
-    }
-}
 pub(super) fn layer_name(
     name: String,
     text: bool,
@@ -174,8 +165,8 @@ pub(super) fn layer_dict<'py>(py: Python<'py>, layer: &LayerName) -> PyResult<Bo
     let d = PyDict::new(py);
     d.set_item("name", &layer.name)?;
     d.set_item("text", layer.text)?;
-    d.set_item("layers", bounds(layer.layers))?;
-    d.set_item("datatypes", bounds(layer.datatypes))?;
+    d.set_item("layers", layer.layers.bounds())?;
+    d.set_item("datatypes", layer.datatypes.bounds())?;
     d.set_item("properties", property_objects(py, &layer.properties)?)?;
     Ok(d)
 }

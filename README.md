@@ -73,7 +73,7 @@ layouttk verify pad.gds metal.gds
 layouttk clip pad.oas roi.oas --top TOP --layer 7/0 --window 2100,3100,2600,3400
 ```
 
-[Getting started guide](https://docs.rs/layouttk/0.5.0/layouttk/guides/getting_started/) · [Migrate from gdspy, gdstk, or KLayout](https://docs.rs/layouttk/0.5.0/layouttk/guides/interoperability/)
+[Getting started guide](https://docs.rs/layouttk/0.5.1/layouttk/guides/getting_started/) · [Migrate from gdspy, gdstk, or KLayout](https://docs.rs/layouttk/0.5.1/layouttk/guides/interoperability/)
 
 ---
 
@@ -81,7 +81,8 @@ layouttk clip pad.oas roi.oas --top TOP --layer 7/0 --window 2100,3100,2600,3400
 
 | What you want to do | CLI | Python |
 | --- | --- | --- |
-| Inspect cells, layers, units & array counts | `layouttk inventory file.oas` | `Layout.read(path)` / `cell.layers()` |
+| Read DBU in nm, top cells, layer pairs & names | `layouttk inventory file.oas --summary` | MCP `layout_metadata` |
+| Inspect per-cell layers & array counts | `layouttk inventory file.oas` | `Layout.read(path)` / `cell.layers()` |
 | Extract layers & keep cell hierarchy | `layouttk extract in.oas out.gds --top TOP --layer 7/0` | `Layout.read(path, top="TOP", layers=Layer(7, 0) + Layer(8, 0))` |
 | Preflight GDSII/OASIS conversion losses | `layouttk check in.oas --to gds --json` | `layout.diagnostics("gds")` |
 | Compare two deliveries (records + mask XOR) | `layouttk verify a.gds b.oas` | `analysis.compare_layouts(a, b)` |
@@ -102,6 +103,7 @@ layouttk clip pad.oas roi.oas --top TOP --layer 7/0 --window 2100,3100,2600,3400
 | **Python + NumPy** | `python -m pip install "layouttk[numpy]"` |
 | **Python + PyTorch** | `python -m pip install "layouttk[torch]"` |
 | **Python + PNG images** (NumPy + Pillow) | `python -m pip install "layouttk[image]"` |
+| **Local MCP server** | `python -m pip install "layouttk[mcp]"` · [setup and output fields](https://docs.rs/layouttk/0.5.1/layouttk/guides/command_line/#read-the-same-metadata-over-mcp) |
 | **Homebrew CLI build** (macOS arm64 / Linux x86_64) | `brew tap nanoopc/layouttk https://github.com/nanoOPC/layouttk && brew install nanoopc/layouttk/layouttk` |
 | **Standalone CLI archive** | Prebuilt packages will appear on [GitHub Releases](https://github.com/nanoOPC/layouttk/releases) when available. |
 | **Rust library / CLI** (Rust 1.95+) | `cargo add layouttk` / `cargo install layouttk --locked` |
@@ -146,7 +148,7 @@ restored = Layout.read("chip.oas", layers=metal + Layer(68, 20), top="TOP")
 assert restored.cell("TOP").layers() == (metal,)
 ```
 
-[Python API reference](https://docs.rs/layouttk/0.5.0/layouttk/guides/python_api/) · [Mask construction with `shapes` & `templates`](https://github.com/nanoOPC/layouttk/blob/main/docs/en/python-workflows.md#build-a-hierarchical-mask-with-alignment-marks) · [Polygon drafting & rounding](https://docs.rs/layouttk/0.5.0/layouttk/guides/polygon_drafts/)
+[Python API reference](https://docs.rs/layouttk/0.5.1/layouttk/guides/python_api/) · [Mask construction with `shapes` & `templates`](https://github.com/nanoOPC/layouttk/blob/main/docs/en/python-workflows.md#build-a-hierarchical-mask-with-alignment-marks) · [Polygon drafting & rounding](https://docs.rs/layouttk/0.5.1/layouttk/guides/polygon_drafts/)
 
 ### 2. NumPy, PyTorch & DLPack polygon exchange
 
@@ -187,7 +189,7 @@ raster.add_mask(layout, "TOP", Layer(67, 20), mask, pixel_size=10)
 layout.write("mona-lisa.oas")
 ```
 
-[Full round-trip script & OASIS output](https://github.com/nanoOPC/layouttk/tree/main/.agents/skills/layouttk/assets/mona-lisa) · [Binary image tutorial](https://docs.rs/layouttk/0.5.0/layouttk/guides/raster_images/) · Source image: public-domain C2RMF scan on [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg).
+[Full round-trip script & OASIS output](https://github.com/nanoOPC/layouttk/tree/main/.agents/skills/layouttk/assets/mona-lisa) · [Binary image tutorial](https://docs.rs/layouttk/0.5.1/layouttk/guides/raster_images/) · Source image: public-domain C2RMF scan on [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg).
 
 ### 4. Public layouts & AI coding agents
 
@@ -205,7 +207,7 @@ pi --skill .agents/skills/layouttk/SKILL.md -p '/skill:layouttk Use layouttk to 
 opencode run 'Load the layouttk skill. Use examples/public_layouts/pattern_boxes.py to add one bounding rectangle per placed shape on layer 1/0 of EBeam_LukasChrostowski_MZI in tests/fixtures/public_layouts/openebl-mzi.oas. Create work if needed. Write layer 900/0 in work/mzi-boxes.oas, read back the rectangles, and verify the source layer.'
 ```
 
-[Offline agent examples](https://github.com/nanoOPC/layouttk/blob/main/.agents/skills/layouttk/references/workflows.en.md) · [Download offline example bundle](https://raw.githubusercontent.com/nanoOPC/layouttk/main/docs/downloads/layouttk-agent-examples.zip) · [CLI automation & JSONL batch guide](https://docs.rs/layouttk/0.5.0/layouttk/guides/command_line/)
+[Offline agent examples](https://github.com/nanoOPC/layouttk/blob/main/.agents/skills/layouttk/references/workflows.en.md) · [Download offline example bundle](https://raw.githubusercontent.com/nanoOPC/layouttk/main/docs/downloads/layouttk-agent-examples.zip) · [CLI automation & JSONL batch guide](https://docs.rs/layouttk/0.5.1/layouttk/guides/command_line/)
 
 ### 5. Rust library
 
@@ -239,7 +241,7 @@ Use `layouttk::file_workflows::{inventory, verify, clip_file}` for low-memory fi
 | **NumPy / PyTorch / images** | Packed `PolygonBatch` (DLPack) + `raster.add_mask` / `to_mask` / PNG | Manual loops | Manual loops | Manual loops |
 | **Interactive GUI / DRC / LVS** | Headless only (offline SVG/HTML preview) — pair with KLayout | Tkinter viewer | SVG export | Full GUI viewer, editor, DRC & LVS |
 
-[Detailed comparison & FAQ](https://layouttk.readthedocs.io/en/latest/alternatives.html) · [gdspy 1.6.13 migration matrix](https://docs.rs/layouttk/0.5.0/layouttk/guides/gdspy_coverage/) · [gdstk & KLayout exchange example](https://docs.rs/layouttk/0.5.0/layouttk/guides/interoperability/)
+[Detailed comparison & FAQ](https://layouttk.readthedocs.io/en/latest/alternatives.html) · [gdspy 1.6.13 migration matrix](https://docs.rs/layouttk/0.5.1/layouttk/guides/gdspy_coverage/) · [gdstk & KLayout exchange example](https://docs.rs/layouttk/0.5.1/layouttk/guides/interoperability/)
 
 ---
 
@@ -247,12 +249,12 @@ Use `layouttk::file_workflows::{inventory, verify, clip_file}` for low-memory fi
 
 | Topic | Guides & References |
 | --- | --- |
-| **Getting started** | [English tutorial](https://docs.rs/layouttk/0.5.0/layouttk/guides/getting_started/) · [Online manual (Read the Docs)](https://layouttk.readthedocs.io/) · [Simplified Chinese manual](https://layouttk.readthedocs.io/en/latest/zh-CN/) |
-| **Comparison & migration** | [layouttk vs gdspy, gdstk & KLayout (FAQ)](https://layouttk.readthedocs.io/en/latest/alternatives.html) · [gdspy, gdstk & KLayout interop](https://docs.rs/layouttk/0.5.0/layouttk/guides/interoperability/) · [gdspy 1.6.13 coverage matrix](https://docs.rs/layouttk/0.5.0/layouttk/guides/gdspy_coverage/) · [Silicon photonics guide](https://docs.rs/layouttk/0.5.0/layouttk/guides/silicon_photonics/) |
-| **CLI & automation** | [Command-line guide](https://docs.rs/layouttk/0.5.0/layouttk/guides/command_line/) · [Offline agent workflows](https://github.com/nanoOPC/layouttk/blob/main/.agents/skills/layouttk/references/workflows.en.md) · [AI index (`llms.txt`)](https://layouttk.readthedocs.io/en/latest/llms.txt) · [Full AI context (`llms-full.txt`)](https://layouttk.readthedocs.io/en/latest/llms-full.txt) |
-| **Python & examples** | [Python API](https://docs.rs/layouttk/0.5.0/layouttk/guides/python_api/) · [Python workflows](https://docs.rs/layouttk/0.5.0/layouttk/guides/python_workflows/) · [Illustrated Python workflows](https://layouttk.readthedocs.io/en/latest/python-visual-workflows.html) · [Layout gallery](https://layouttk.readthedocs.io/en/latest/gallery.html) |
-| **Performance & design** | [Large-file filtering benchmarks](https://docs.rs/layouttk/0.5.0/layouttk/guides/benchmarks/) · [Upstream study & roadmap](https://docs.rs/layouttk/0.5.0/layouttk/guides/upstream_research_and_roadmap/) · [Community requirements](https://docs.rs/layouttk/0.5.0/layouttk/guides/community_needs/) |
-| **CI & releases** | [Three-platform wheel verification](https://docs.rs/layouttk/0.5.0/layouttk/guides/ci/) · [Release process](https://docs.rs/layouttk/0.5.0/layouttk/guides/releasing/) · [Rust API on docs.rs](https://docs.rs/layouttk/0.5.0/layouttk/) |
+| **Getting started** | [English tutorial](https://docs.rs/layouttk/0.5.1/layouttk/guides/getting_started/) · [Online manual (Read the Docs)](https://layouttk.readthedocs.io/) · [Simplified Chinese manual](https://layouttk.readthedocs.io/en/latest/zh-CN/) |
+| **Comparison & migration** | [layouttk vs gdspy, gdstk & KLayout (FAQ)](https://layouttk.readthedocs.io/en/latest/alternatives.html) · [gdspy, gdstk & KLayout interop](https://docs.rs/layouttk/0.5.1/layouttk/guides/interoperability/) · [gdspy 1.6.13 coverage matrix](https://docs.rs/layouttk/0.5.1/layouttk/guides/gdspy_coverage/) · [Silicon photonics guide](https://docs.rs/layouttk/0.5.1/layouttk/guides/silicon_photonics/) |
+| **CLI & automation** | [Command-line guide](https://docs.rs/layouttk/0.5.1/layouttk/guides/command_line/) · [Offline agent workflows](https://github.com/nanoOPC/layouttk/blob/main/.agents/skills/layouttk/references/workflows.en.md) · [AI index (`llms.txt`)](https://layouttk.readthedocs.io/en/latest/llms.txt) · [Full AI context (`llms-full.txt`)](https://layouttk.readthedocs.io/en/latest/llms-full.txt) |
+| **Python & examples** | [Python API](https://docs.rs/layouttk/0.5.1/layouttk/guides/python_api/) · [Python workflows](https://docs.rs/layouttk/0.5.1/layouttk/guides/python_workflows/) · [Illustrated Python workflows](https://layouttk.readthedocs.io/en/latest/python-visual-workflows.html) · [Layout gallery](https://layouttk.readthedocs.io/en/latest/gallery.html) |
+| **Performance & design** | [Large-file filtering benchmarks](https://docs.rs/layouttk/0.5.1/layouttk/guides/benchmarks/) · [Upstream study & roadmap](https://docs.rs/layouttk/0.5.1/layouttk/guides/upstream_research_and_roadmap/) · [Community requirements](https://docs.rs/layouttk/0.5.1/layouttk/guides/community_needs/) |
+| **CI & releases** | [Three-platform wheel verification](https://docs.rs/layouttk/0.5.1/layouttk/guides/ci/) · [Release process](https://docs.rs/layouttk/0.5.1/layouttk/guides/releasing/) · [Rust API on docs.rs](https://docs.rs/layouttk/0.5.1/layouttk/) |
 
 <details>
 <summary>Format coverage &amp; technical limits</summary>
@@ -272,4 +274,4 @@ Use `layouttk::file_workflows::{inventory, verify, clip_file}` for low-memory fi
 
 layouttk is released under the [MIT License](https://github.com/nanoOPC/layouttk/blob/main/LICENSE). Its design draws on **Lucas H. Gabrielli’s [gdspy](https://github.com/heitzmann/gdspy) and [gdstk](https://github.com/heitzmann/gdstk)** (the ASCII polygon font derives from `gdspy.Text` and the Hobby spline adapts `gdspy`’s equations) and on **Matthias Köfferlein and the [KLayout](https://www.klayout.de/doc/programming/database_api.html) community** (layer identifiers, hierarchical queries, region operators, and independent file verification).
 
-[Attribution](https://github.com/nanoOPC/layouttk/blob/main/NOTICE) · [Third-party licenses](https://docs.rs/crate/layouttk/0.5.0/source/THIRD-PARTY-LICENSES.txt) · [Rust stdlib notices](https://docs.rs/crate/layouttk/0.5.0/source/licenses/RUST-STDLIB-1.100.1.html)
+[Attribution](https://github.com/nanoOPC/layouttk/blob/main/NOTICE) · [Third-party licenses](https://docs.rs/crate/layouttk/0.5.1/source/THIRD-PARTY-LICENSES.txt) · [Rust stdlib notices](https://docs.rs/crate/layouttk/0.5.1/source/licenses/RUST-STDLIB-1.100.1.html)
