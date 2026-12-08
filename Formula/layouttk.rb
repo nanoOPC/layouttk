@@ -1,9 +1,9 @@
 class Layouttk < Formula
   desc "GDSII and OASIS toolkit for offline layout processing"
   homepage "https://layouttk.readthedocs.io/"
-  url "https://codeload.github.com/nanoOPC/layouttk/tar.gz/594b74b61dad714ebf06695cc5f8ec2e0c2989f4"
-  version "0.5.0"
-  sha256 "aac6a230f483315c13f94216a09aba1081b5e79b360ca3f5e0329dd9a6329b98"
+  url "https://codeload.github.com/nanoOPC/layouttk/tar.gz/27f61241f1447b8095198131e7913b8210bf5bc9"
+  version "0.5.1"
+  sha256 "863c684577b18f4d52e03eda677ac8061b7c8428be4282c778bd73e8c5c2767e"
   license "MIT"
 
   depends_on "rust" => :build
@@ -29,6 +29,7 @@ class Layouttk < Formula
     assert_match "offset", shell_output("#{bin}/layouttk describe --json geometry offset")
     assert_match "Extract one layer", shell_output("#{bin}/layouttk guide --lang en")
     assert_match "JSONL", shell_output("#{bin}/layouttk batch --help")
+    assert_match "--summary", shell_output("#{bin}/layouttk inventory --help")
     assert_path_exists share/"layouttk/skills/layouttk/SKILL.md"
   end
 end

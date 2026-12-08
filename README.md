@@ -105,7 +105,7 @@ layouttk clip pad.oas roi.oas --top TOP --layer 7/0 --window 2100,3100,2600,3400
 | **Python + PNG images** (NumPy + Pillow) | `python -m pip install "layouttk[image]"` |
 | **Local MCP server** | `python -m pip install "layouttk[mcp]"` · [setup and output fields](https://docs.rs/layouttk/0.5.1/layouttk/guides/command_line/#read-the-same-metadata-over-mcp) |
 | **Homebrew CLI build** (macOS arm64 / Linux x86_64) | `brew tap nanoopc/layouttk https://github.com/nanoOPC/layouttk && brew install nanoopc/layouttk/layouttk` |
-| **Standalone CLI archive** | Prebuilt packages will appear on [GitHub Releases](https://github.com/nanoOPC/layouttk/releases) when available. |
+| **Standalone CLI archive** | Download a prebuilt package for Linux x86_64, macOS arm64, or Windows x64 from [GitHub Releases](https://github.com/nanoOPC/layouttk/releases/latest). |
 | **Rust library / CLI** (Rust 1.95+) | `cargo add layouttk` / `cargo install layouttk --locked` |
 
 <details>
